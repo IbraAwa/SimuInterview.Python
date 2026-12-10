@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block titre %}Résultats · SimuInterview.Python{% endblock %}
+{% block contenu %}
+<section class="carte">
+  <div class="verdict ton-{{ b.ton }}">
+    <div class="verdict-note">{{ b.note }}<span>/100</span></div>
+    <div>
+      <div class="verdict-message">{{ b.message }}</div>
+      <div class="petit">{{ etat.nom }} · {{ b.brut }}/{{ b.maxi }} points bruts ·
+        {% if b.tous_seuils %}tous les seuils sont atteints{% else %}{{ b.nb_seuils_rates }} seuil(s) non atteint(s){% endif %}
+        · durée {{ duree // 60 }} min {{ '%02d' % (duree % 60) }} s</div>
+    </div>
+  </div>
+  <p class="petit">Échelle de la note : 0 point = 0, atteindre tout juste chaque seuil ({{ b.brut_min }} points) = 50, sans-faute ({{ b.maxi }} points) = 100.</p>
+
+  <h2>Partie technique · {{ b.tech_score }}/{{ b.tech_total }}
+    <span class="pastille {{ 'ok' if b.tech_ok else 'ko' }}">{{ 'Réussie' if b.tech_ok else 'Non réussie' }}</span></h2>
+  <table class="tableau">
+    <tr><th>Niveau</th><th>Exercices</th><th>Score</th><th>Minimum</th><th></th></tr>
+    {% for n in b.niveaux %}
+    <tr>
+      <td>{{ n.libelle }}</td>
+      <td>{% for e in n.exercices %}{{ e.titre }} : <strong>{{ e.score }}/10</strong>{% if e.fin == 'temps écoulé' %} <span class="petit">(temps écoulé)</span>{% endif %}<br>{% endfor %}</td>
+      <td>{{ n.score }}/{{ n.total }}</td>
+      <td>{{ n.minimum }} ({{ (n.seuil * 100)|round|int }} %)</td>
+      <td class="{{ 'ok' if n.reussi else 'ko' }}">{{ '✓' if n.reussi else '✗' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <h2>Quiz · {{ b.quiz_score }}/{{ b.quiz_total }}
+    <span class="pastille {{ 'ok' if b.quiz_ok else 'ko' }}">{{ 'Réussis' if b.quiz_ok else 'Non réussis' }}</span></h2>
+  <table class="tableau">
+    <tr><th>Quiz</th><th>Score</th><th>Minimum</th><th></th></tr>
+    {% for q in b.quiz %}
+    <tr>
+      <td>{{ q.titre }}</td>
+      <td>{{ q.score }}/{{ q.total }}</td>
+      <td>{{ q.minimum }} ({{ (q.seuil * 100)|round|int }} %)</td>
+      <td class="{{ 'ok' if q.reussi else 'ko' }}">{{ '✓' if q.reussi else '✗' }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <form method="post" action="{{ url_for('abandonner') }}" class="actions">
+    <button class="bouton secondaire" type="submit">Nouvelle simulation</button>
+  </form>
+</section>
+{% endblock %}

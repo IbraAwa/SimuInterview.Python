@@ -1,0 +1,110 @@
+{
+  "id": "python_poo",
+  "titre": "Orienté objet en Python",
+  "seuil": 0.65,
+  "questions": [
+    {
+      "question": "Quel est le rôle de la méthode `__init__` ?",
+      "choix": ["Détruire l'objet", "Initialiser les attributs d'une nouvelle instance", "Importer la classe", "Rendre la classe abstraite"],
+      "reponse": 1
+    },
+    {
+      "question": "À quoi correspond `self` dans une méthode d'instance ?",
+      "choix": ["À la classe", "Au module", "À l'instance sur laquelle la méthode est appelée", "À la classe parente"],
+      "reponse": 2
+    },
+    {
+      "question": "Comment déclarer que `Chien` hérite de `Animal` ?",
+      "choix": ["class Chien extends Animal:", "class Chien(Animal):", "class Chien: Animal", "class Chien inherits Animal:"],
+      "reponse": 1
+    },
+    {
+      "question": "Qu'affiche ce code ?",
+      "code": "class Animal:\n    def parler(self):\n        return \"...\"\n\nclass Chat(Animal):\n    def parler(self):\n        return \"Miaou\"\n\nprint(Chat().parler())",
+      "choix": ["...", "Miaou", "...Miaou", "Une erreur"],
+      "reponse": 1
+    },
+    {
+      "question": "À quoi sert `super().__init__(...)` dans le constructeur d'une classe fille ?",
+      "choix": ["À appeler le constructeur de la classe parente", "À créer une deuxième instance", "À rendre la classe immuable", "À supprimer l'attribut parent"],
+      "reponse": 0
+    },
+    {
+      "question": "Qu'affiche ce code ?",
+      "code": "class Compteur:\n    total = 0\n\n    def __init__(self):\n        Compteur.total += 1\n\nCompteur()\nCompteur()\nprint(Compteur.total)",
+      "choix": ["0", "1", "2", "Une erreur"],
+      "reponse": 2
+    },
+    {
+      "question": "Par convention, que signifie un attribut nommé `_solde` (un seul tiret bas) ?",
+      "choix": ["Il est réellement privé et inaccessible", "Il est statique", "Il est à usage interne : on ne devrait pas l'utiliser hors de la classe", "Il est constant"],
+      "reponse": 2
+    },
+    {
+      "question": "Que se passe-t-il avec un attribut `__secret` (deux tirets bas au début) défini dans la classe `Coffre` ?",
+      "choix": ["Python le renomme en `_Coffre__secret` (name mangling)", "Il est supprimé après `__init__`", "Il devient une méthode", "Rien de particulier"],
+      "reponse": 0
+    },
+    {
+      "question": "Quel décorateur transforme une méthode en **attribut calculé** en lecture ?",
+      "choix": ["@staticmethod", "@classmethod", "@property", "@attribute"],
+      "reponse": 2
+    },
+    {
+      "question": "Quel est le premier paramètre reçu par une méthode décorée avec `@classmethod` ?",
+      "choix": ["L'instance (self)", "La classe (cls)", "Aucun paramètre", "Le module"],
+      "reponse": 1
+    },
+    {
+      "question": "Une méthode décorée avec `@staticmethod`…",
+      "choix": ["reçoit automatiquement self", "reçoit automatiquement cls", "ne reçoit ni self ni cls", "ne peut pas avoir de paramètres"],
+      "reponse": 2
+    },
+    {
+      "question": "Quelle méthode spéciale définit le texte affiché par `print(objet)` ?",
+      "choix": ["__init__", "__str__", "__len__", "__print__"],
+      "reponse": 1
+    },
+    {
+      "question": "Quelle méthode spéciale est appelée par l'opérateur `==` ?",
+      "choix": ["__eq__", "__cmp__", "__equals__", "__is__"],
+      "reponse": 0
+    },
+    {
+      "question": "Que retourne `isinstance(Chat(), Animal)` si `Chat` hérite de `Animal` ?",
+      "choix": ["False", "True", "None", "Une TypeError"],
+      "reponse": 1
+    },
+    {
+      "question": "Comment créer une classe abstraite en Python ?",
+      "choix": ["Avec le mot-clé `abstract class`", "En héritant de `ABC` et en utilisant `@abstractmethod`", "En mettant `pass` dans toutes les méthodes", "En nommant la classe `AbstractX`"],
+      "reponse": 1
+    },
+    {
+      "question": "Que se passe-t-il si on instancie une classe qui hérite de `ABC` et qui a une méthode `@abstractmethod` non implémentée ?",
+      "choix": ["L'objet est créé normalement", "Une TypeError est levée", "La méthode retourne None", "Python l'implémente automatiquement"],
+      "reponse": 1
+    },
+    {
+      "question": "Qu'est-ce que le **polymorphisme** ?",
+      "choix": ["Avoir plusieurs constructeurs dans une classe", "Des objets de classes différentes qui répondent au même appel de méthode, chacun à leur façon", "Copier un objet", "Cacher les attributs d'une classe"],
+      "reponse": 1
+    },
+    {
+      "question": "Qu'est-ce que l'**encapsulation** ?",
+      "choix": ["Regrouper données et comportements dans une classe en contrôlant l'accès à son état interne", "Hériter de plusieurs classes", "Convertir un objet en JSON", "Créer des classes dans des fonctions"],
+      "reponse": 0
+    },
+    {
+      "question": "Qu'affiche ce code ?",
+      "code": "class A:\n    def nom(self):\n        return \"A\"\n\nclass B(A):\n    pass\n\nclass C(B):\n    def nom(self):\n        return \"C+\" + super().nom()\n\nprint(C().nom())",
+      "choix": ["C", "C+A", "C+B", "Une erreur car B n'a pas de méthode nom"],
+      "reponse": 1
+    },
+    {
+      "question": "Dans Odoo, les modèles (`models.Model`) sont des classes Python. Que permet `_inherit` dans un modèle ?",
+      "choix": ["Supprimer un modèle existant", "Étendre un modèle existant en lui ajoutant des champs ou méthodes", "Rendre un modèle abstrait", "Créer une base de données"],
+      "reponse": 1
+    }
+  ]
+}

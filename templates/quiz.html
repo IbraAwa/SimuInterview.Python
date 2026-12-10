@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block titre %}Quiz · {{ q.titre }} · SimuInterview.Python{% endblock %}
+{% block barre %}
+  <span class="progression">Quiz {{ index + 1 }}/{{ nb }}</span>
+  <span class="pastille">{{ q.questions|length }} questions</span>
+{% endblock %}
+{% block contenu %}
+<section class="carte">
+  <h1>{{ q.titre }}</h1>
+  <p class="sous-titre">Une seule bonne réponse par question · seuil de réussite : {{ (q.seuil * 100)|round|int }} %.
+    Une fois envoyé, tu ne pourras plus modifier ce quiz.</p>
+  <form method="post" id="form-quiz">
+    {% for qu in questions %}
+    <fieldset class="question">
+      <legend><span class="num">{{ qu.n + 1 }}</span> {{ qu.question|mdi|safe }}</legend>
+      {% if qu.code %}<pre class="exemple">{{ qu.code }}</pre>{% endif %}
+      {% for k, texte in qu.choix %}
+      <label class="choix">
+        <input type="radio" name="q{{ qu.n }}" value="{{ k }}">
+        <span>{{ texte|mdi|safe }}</span>
+      </label>
+      {% endfor %}
+    </fieldset>
+    {% endfor %}
+    <div class="actions fin-quiz">
+      <span id="compteur" class="petit"></span>
+      <button class="bouton principal" type="submit">Envoyer mes réponses →</button>
+    </div>
+  </form>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const form = document.getElementById("form-quiz");
+  const total = {{ questions|length }};
+  const compteur = document.getElementById("compteur");
+  function maj() {
+    const n = new Set([...form.querySelectorAll("input:checked")].map((i) => i.name)).size;
+    compteur.textContent = `${n}/${total} réponses`;
+    return n;
+  }
+  form.addEventListener("change", maj);
+  maj();
+  let confirme = false;
+  form.addEventListener("submit", (e) => {
+    const n = maj();
+    if (n < total && !confirme) {
+      e.preventDefault();
+      confirme = true;
+      compteur.innerHTML = `<strong class="ko">Il te reste ${total - n} question(s) sans réponse.</strong> Clique encore pour envoyer quand même.`;
+    }
+  });
+})();
+</script>
+{% endblock %}

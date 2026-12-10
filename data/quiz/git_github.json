@@ -1,0 +1,32 @@
+{
+  "id": "git_github",
+  "titre": "Git et GitHub",
+  "seuil": 0.5,
+  "questions": [
+    {
+      "question": "Quelle commande ajoute les fichiers modifiés à la zone de préparation (staging) ?",
+      "choix": ["git commit", "git add", "git push", "git stage --all --force"],
+      "reponse": 1
+    },
+    {
+      "question": "Quelle commande crée une nouvelle branche `feature` **et** bascule dessus ?",
+      "choix": ["git branch feature", "git checkout -b feature", "git merge feature", "git push feature"],
+      "reponse": 1
+    },
+    {
+      "question": "Quelle est la différence entre `git fetch` et `git pull` ?",
+      "choix": ["Aucune", "`fetch` récupère les changements distants sans les fusionner ; `pull` les récupère et les fusionne", "`fetch` envoie les commits, `pull` les reçoit", "`pull` ne fonctionne que sur GitHub"],
+      "reponse": 1
+    },
+    {
+      "question": "Sur GitHub, à quoi sert une **Pull Request** ?",
+      "choix": ["À supprimer un dépôt", "À proposer de fusionner une branche dans une autre, avec relecture du code", "À télécharger un dépôt", "À créer un utilisateur"],
+      "reponse": 1
+    },
+    {
+      "question": "À quoi sert le fichier `.gitignore` ?",
+      "choix": ["À lister les fichiers que Git ne doit pas suivre", "À ignorer les erreurs de Git", "À cacher le dépôt sur GitHub", "À annuler le dernier commit"],
+      "reponse": 0
+    }
+  ]
+}

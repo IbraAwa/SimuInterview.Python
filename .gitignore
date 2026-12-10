@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+sessions/
+resultats/
+.secret_key
+.DS_Store

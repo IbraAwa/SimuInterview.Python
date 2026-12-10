@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}SimuInterview.Python{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="barre">
+    <div class="logo"><span class="logo-py">Simu</span>Interview<span class="logo-dot">.Python</span></div>
+    <div class="barre-droite">{% block barre %}{% endblock %}</div>
+  </header>
+  <main class="{% block classe_main %}contenu{% endblock %}">
+    {% block contenu %}{% endblock %}
+  </main>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

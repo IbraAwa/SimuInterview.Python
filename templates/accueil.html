@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block contenu %}
+<section class="carte intro">
+  <h1>Simulation d'entretien technique Python</h1>
+  <p class="sous-titre">Mets-toi en conditions réelles, comme pour un entretien chez Odoo.</p>
+
+  <div class="deux-colonnes">
+    <div>
+      <h2>1. Partie technique · {{ exercices|length }} exercices</h2>
+      <ul class="liste">
+        <li><strong>{{ config.minutes_par_exercice }} minutes</strong> par exercice ({{ config.minutes_par_exercice * exercices|length }} min au total). À la fin du chrono, ton code est validé automatiquement.</li>
+        <li>Pas de retour en arrière : un exercice validé est terminé.</li>
+        <li>Le bouton <em>Tester</em> lance les exemples de l'énoncé : <strong>{{ config.lancements_test_max }} lancements maximum</strong> par exercice.</li>
+        <li>À la validation, <strong>10 tests cachés</strong> sont lancés : 1 point par test réussi, chaque exercice est noté sur 10.</li>
+      </ul>
+      <table class="tableau">
+        <tr><th>Niveau</th><th>Exercices</th><th>Seuil à atteindre</th></tr>
+        {% for cle, niv in config.niveaux.items() %}
+        <tr><td>{{ niv.libelle }}</td><td>{{ exercices|selectattr('niveau', 'equalto', cle)|list|length }}</td><td>{{ (niv.seuil * 100)|round|int }} %</td></tr>
+        {% endfor %}
+      </table>
+    </div>
+    <div>
+      <h2>2. Quiz · {{ quiz|length }} thèmes</h2>
+      <table class="tableau">
+        <tr><th>Quiz</th><th>Questions</th><th>Seuil</th></tr>
+        {% for q in quiz %}
+        <tr><td>{{ q.titre }}</td><td>{{ q.questions|length }}</td><td>{{ (q.seuil * 100)|round|int }} %</td></tr>
+        {% endfor %}
+      </table>
+      <p class="petit">1 point par bonne réponse. Pas de chrono sur les quiz, mais pas de retour en arrière non plus.</p>
+    </div>
+  </div>
+
+  {% if etat and etat.etape != 'fin' %}
+    <div class="alerte">Une simulation est en cours pour <strong>{{ etat.nom }}</strong>.
+      <a class="bouton" href="{{ url_for('exercice') if etat.etape == 'exercice' else url_for('quiz') }}">Reprendre</a>
+    </div>
+  {% elif etat and etat.etape == 'fin' %}
+    <div class="alerte">Dernière simulation terminée pour <strong>{{ etat.nom }}</strong>.
+      <a class="bouton secondaire" href="{{ url_for('resultats') }}">Voir les résultats</a>
+    </div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('demarrer') }}" class="formulaire-depart">
+    <label for="nom">Ton prénom</label>
+    <input id="nom" name="nom" maxlength="80" placeholder="Ex. Sarah" required autofocus>
+    <button class="bouton principal" type="submit">Commencer la simulation</button>
+  </form>
+  <p class="petit">Le chrono du premier exercice démarre dès que tu cliques.</p>
+</section>
+{% endblock %}

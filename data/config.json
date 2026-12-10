@@ -1,0 +1,22 @@
+{
+  "minutes_par_exercice": 10,
+  "lancements_test_max": 4,
+  "timeout_par_test_secondes": 2,
+  "timeout_total_secondes": 15,
+  "niveaux": {
+    "tres_facile": {"libelle": "Très facile", "seuil": 0.75},
+    "facile": {"libelle": "Facile", "seuil": 0.70},
+    "moyen": {"libelle": "Moyen", "seuil": 0.60},
+    "dur": {"libelle": "Dur", "seuil": 0.50}
+  },
+  "ordre_quiz": ["python_bases", "python_poo", "git_github", "sql_bdd"],
+  "paliers": [
+    {"min": 85, "tous_seuils": true, "message": "Tu passes chez Odoo tranquille", "ton": "top"},
+    {"min": 65, "tous_seuils": true, "message": "Tu passes chez Odoo", "ton": "bon"},
+    {"min": 50, "tous_seuils": true, "message": "À la limite de ne pas passer chez Odoo", "ton": "juste"},
+    {"min": 45, "tous_seuils": false, "message": "À la limite de passer chez Odoo", "ton": "limite"},
+    {"min": 35, "tous_seuils": false, "message": "Encore du travail à fournir pour s'approcher d'Odoo", "ton": "moyen"},
+    {"min": 20, "tous_seuils": false, "message": "Mauvais résultat", "ton": "mauvais"},
+    {"min": 0, "tous_seuils": false, "message": "Encore beaucoup de travail", "ton": "pire"}
+  ]
+}

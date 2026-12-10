@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block titre %}Exercice {{ i + 1 }}/{{ nb }} · SimuInterview.Python{% endblock %}
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/codemirror/codemirror.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/codemirror/material-darker.css') }}">
+{% endblock %}
+{% block barre %}
+  <span class="progression">Exercice {{ i + 1 }}/{{ nb }}</span>
+  <span class="pastille niveau-{{ ex.niveau }}">{{ niveau }}</span>
+  <span id="chrono" class="chrono" data-restant="{{ restant }}">--:--</span>
+{% endblock %}
+{% block classe_main %}plein{% endblock %}
+{% block contenu %}
+<div class="etapes">
+  {% for k in range(nb) %}<span class="etape {{ 'faite' if k < i else ('active' if k == i else '') }}"></span>{% endfor %}
+</div>
+<div class="espace-travail">
+  <section class="panneau enonce">
+    <h1>{{ ex.titre }}</h1>
+    {{ ex.enonce|md|safe }}
+    <h3>Exemples</h3>
+    {% for e in exemples %}
+    <pre class="exemple"><span class="code-appel">{{ e.appel }}</span>
+<span class="fleche">→</span> {{ e.attendu }}</pre>
+    {% endfor %}
+    <p class="petit">À la validation, ton code passera <strong>10 tests cachés</strong> (dont des cas limites).</p>
+  </section>
+
+  <section class="panneau editeur-zone">
+    <div class="editeur-entete">
+      <span>solution.py</span>
+      <span id="etat-sauvegarde" class="petit"></span>
+    </div>
+    <textarea id="code" spellcheck="false">{{ code }}</textarea>
+    <div class="actions">
+      <button id="btn-tester" class="bouton secondaire" {% if lancements_restants <= 0 %}disabled{% endif %}>
+        ▶ Tester (<span id="lancements">{{ lancements_restants }}</span>/{{ lancements_max }})
+      </button>
+      <button id="btn-valider" class="bouton principal">Valider et passer à la suite →</button>
+    </div>
+    <div id="resultats-tests" class="resultats-tests">
+      <p class="petit">Clique sur « Tester » pour lancer les exemples de l'énoncé sur ton code.</p>
+    </div>
+  </section>
+</div>
+
+<div id="modale" class="modale cache">
+  <div class="modale-boite">
+    <h2>Valider cet exercice ?</h2>
+    <p>Tu ne pourras plus revenir dessus. Les 10 tests cachés seront lancés sur ton code actuel.</p>
+    <div class="actions">
+      <button id="modale-annuler" class="bouton secondaire">Continuer à coder</button>
+      <button id="modale-ok" class="bouton principal">Oui, valider</button>
+    </div>
+  </div>
+</div>
+<div id="attente" class="modale cache"><div class="modale-boite"><p id="attente-texte">Lancement des tests…</p></div></div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/codemirror/codemirror.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/codemirror/python.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/codemirror/matchbrackets.js') }}"></script>
+<script>window.SIMU = {index: {{ i }}};</script>
+<script src="{{ url_for('static', filename='exercice.js') }}"></script>
+{% endblock %}

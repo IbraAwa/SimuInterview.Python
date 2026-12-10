@@ -1,0 +1,47 @@
+{
+  "id": "sql_bdd",
+  "titre": "SQL, bases de données et SGBD",
+  "seuil": 0.5,
+  "questions": [
+    {
+      "question": "Quel SGBD est utilisé par Odoo ?",
+      "choix": ["MySQL", "SQLite", "PostgreSQL", "MongoDB"],
+      "reponse": 2
+    },
+    {
+      "question": "Quel est le rôle d'une **clé primaire** ?",
+      "choix": ["Chiffrer la table", "Identifier de façon unique chaque ligne d'une table", "Trier les lignes", "Lier deux bases de données"],
+      "reponse": 1
+    },
+    {
+      "question": "Qu'est-ce qu'une **clé étrangère** ?",
+      "choix": ["Une colonne qui référence la clé primaire d'une autre table", "Une clé de chiffrement externe", "Un index unique", "Un mot de passe de connexion"],
+      "reponse": 0
+    },
+    {
+      "question": "Quelle requête retourne les clients dont la ville est 'Namur' ?",
+      "choix": ["SELECT * FROM client IF ville = 'Namur';", "SELECT * FROM client WHERE ville = 'Namur';", "GET client WHERE ville = 'Namur';", "SELECT client WHERE ville == 'Namur';"],
+      "reponse": 1
+    },
+    {
+      "question": "Quelle est la différence entre `INNER JOIN` et `LEFT JOIN` ?",
+      "choix": ["Aucune", "`LEFT JOIN` garde aussi les lignes de la table de gauche sans correspondance (avec des NULL)", "`INNER JOIN` est plus rapide mais retourne les mêmes lignes", "`LEFT JOIN` supprime les doublons"],
+      "reponse": 1
+    },
+    {
+      "question": "Pour filtrer sur le résultat d'un agrégat (ex. `COUNT(*) > 5`), on utilise…",
+      "choix": ["WHERE", "HAVING", "ORDER BY", "LIMIT"],
+      "reponse": 1
+    },
+    {
+      "question": "Que garantit une **transaction** (propriétés ACID) ?",
+      "choix": ["Que les requêtes s'exécutent en parallèle", "Qu'un ensemble d'opérations est appliqué entièrement ou pas du tout", "Que la base est sauvegardée chaque nuit", "Que les tables sont indexées"],
+      "reponse": 1
+    },
+    {
+      "question": "Quelle requête compte le nombre de commandes par client ?",
+      "choix": ["SELECT client_id, COUNT(*) FROM commande GROUP BY client_id;", "SELECT COUNT(client_id) FROM commande ORDER BY client_id;", "SELECT client_id, SUM(*) FROM commande;", "COUNT commande BY client_id;"],
+      "reponse": 0
+    }
+  ]
+}

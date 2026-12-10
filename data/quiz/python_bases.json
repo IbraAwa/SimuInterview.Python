@@ -1,0 +1,113 @@
+{
+  "id": "python_bases",
+  "titre": "Bases de Python",
+  "seuil": 0.65,
+  "questions": [
+    {
+      "question": "Que vaut `type(3 / 2)` ?",
+      "choix": ["<class 'int'>", "<class 'float'>", "<class 'decimal'>", "Une erreur"],
+      "reponse": 1
+    },
+    {
+      "question": "Que vaut `7 // 2` ?",
+      "choix": ["3.5", "4", "3", "1"],
+      "reponse": 2
+    },
+    {
+      "question": "Lequel de ces types est **immuable** ?",
+      "choix": ["list", "dict", "set", "tuple"],
+      "reponse": 3
+    },
+    {
+      "question": "Qu'affiche ce code ?",
+      "code": "nombres = [1, 2, 3, 4, 5]\nprint(nombres[1:3])",
+      "choix": ["[1, 2, 3]", "[2, 3]", "[2, 3, 4]", "[1, 2]"],
+      "reponse": 1
+    },
+    {
+      "question": "Qu'affiche `print(\"abc\"[-1])` ?",
+      "choix": ["a", "c", "Une IndexError", "cba"],
+      "reponse": 1
+    },
+    {
+      "question": "Quel est le résultat de `[x * 2 for x in range(3)]` ?",
+      "choix": ["[2, 4, 6]", "[0, 2, 4]", "[0, 1, 2, 0, 1, 2]", "[1, 2, 3]"],
+      "reponse": 1
+    },
+    {
+      "question": "Qu'affiche ce code ?",
+      "code": "d = {\"a\": 1}\nprint(d.get(\"b\", 0))",
+      "choix": ["None", "Une KeyError", "0", "1"],
+      "reponse": 2
+    },
+    {
+      "question": "Qu'affiche ce code ?",
+      "code": "a = [1, 2]\nb = a\nb.append(3)\nprint(a)",
+      "choix": ["[1, 2]", "[1, 2, 3]", "[3]", "Une erreur"],
+      "reponse": 1
+    },
+    {
+      "question": "Quelle est la valeur de `bool(\"\")` ?",
+      "choix": ["True", "False", "None", "Une erreur"],
+      "reponse": 1
+    },
+    {
+      "question": "Que fait `\" Odoo \".strip()` ?",
+      "choix": ["Retourne \"Odoo\"", "Retourne [\"Odoo\"]", "Modifie la chaîne d'origine", "Retourne \"odoo\""],
+      "reponse": 0
+    },
+    {
+      "question": "Qu'affiche ce code ?",
+      "code": "def f(x, y=2):\n    return x * y\n\nprint(f(3))",
+      "choix": ["3", "5", "6", "Une TypeError"],
+      "reponse": 2
+    },
+    {
+      "question": "Quelle exception est levée par `int(\"abc\")` ?",
+      "choix": ["TypeError", "ValueError", "KeyError", "SyntaxError"],
+      "reponse": 1
+    },
+    {
+      "question": "Que vaut `len({1, 2, 2, 3})` ?",
+      "choix": ["4", "3", "2", "Une erreur"],
+      "reponse": 1
+    },
+    {
+      "question": "Quel mot-clé permet de sortir immédiatement d'une boucle ?",
+      "choix": ["continue", "exit", "break", "return"],
+      "reponse": 2
+    },
+    {
+      "question": "Qu'affiche ce code ?",
+      "code": "for i, lettre in enumerate(\"ab\"):\n    print(i, lettre)",
+      "choix": ["a 0 puis b 1", "0 a puis 1 b", "1 a puis 2 b", "0 puis 1"],
+      "reponse": 1
+    },
+    {
+      "question": "Quel est le résultat de `\"-\".join([\"a\", \"b\", \"c\"])` ?",
+      "choix": ["\"abc\"", "[\"a-b-c\"]", "\"a-b-c\"", "\"-a-b-c-\""],
+      "reponse": 2
+    },
+    {
+      "question": "Qu'affiche ce code ?",
+      "code": "def ajoute(x, liste=[]):\n    liste.append(x)\n    return liste\n\najoute(1)\nprint(ajoute(2))",
+      "choix": ["[2]", "[1, 2]", "[1]", "Une erreur"],
+      "reponse": 1
+    },
+    {
+      "question": "Comment ouvrir un fichier en lecture pour qu'il soit **fermé automatiquement** ?",
+      "choix": ["open(\"f.txt\").close()", "with open(\"f.txt\") as f:", "file(\"f.txt\", auto=True)", "open(\"f.txt\", \"rc\")"],
+      "reponse": 1
+    },
+    {
+      "question": "Que vaut `\"Python\" * 0` ?",
+      "choix": ["None", "0", "\"\"", "Une TypeError"],
+      "reponse": 2
+    },
+    {
+      "question": "Dans un bloc `try / except / else / finally`, quel bloc s'exécute **à la fin dans tous les cas**, qu'une exception soit levée ou non ?",
+      "choix": ["else", "except", "finally", "Aucun, cela dépend de l'exception"],
+      "reponse": 2
+    }
+  ]
+}
