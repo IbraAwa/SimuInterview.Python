@@ -42,6 +42,18 @@
     {% endfor %}
   </table>
 
+  <div class="encart-rapport">
+    <div>
+      <strong>Envoie ton rapport à ton formateur</strong>
+      <p class="petit">Le rapport complet contient ton code, tes notes et toutes tes réponses aux quiz.
+        Ouvre-le puis clique sur « Enregistrer en PDF ». Joins aussi le fichier .json : il permet à ton formateur de recorriger ton code.</p>
+    </div>
+    <div class="actions">
+      <a class="bouton principal" href="{{ url_for('rapport') }}" target="_blank">Ouvrir le rapport complet (PDF)</a>
+      <a class="bouton secondaire" href="{{ url_for('rapport_json') }}">Télécharger les données (.json)</a>
+    </div>
+  </div>
+
   <form method="post" action="{{ url_for('abandonner') }}" class="actions">
     <button class="bouton secondaire" type="submit">Nouvelle simulation</button>
   </form>

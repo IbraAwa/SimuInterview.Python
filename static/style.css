@@ -146,3 +146,7 @@ pre.sortie { background: var(--code-fond); padding: 6px 10px; border-radius: 6px
   .verdict { flex-direction: column; align-items: flex-start; gap: 10px; }
   .actions { flex-wrap: wrap; }
 }
+.ton-algo { background: linear-gradient(120deg, #1f6fb2, #017e84); }
+.encart-rapport { margin-top: 24px; padding: 16px 18px; border: 1px solid var(--bord); border-radius: var(--rayon); background: #faf7fb; }
+.encart-rapport p { margin: 4px 0 0; }
+.encart-rapport .actions { justify-content: flex-start; }

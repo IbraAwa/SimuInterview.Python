@@ -1,0 +1,56 @@
+:root { --odoo: #714b67; --texte: #1f1a2b; --doux: #6b6580; --bord: #ddd6e3; --ok: #1e8a4c; --ko: #c0392b; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--texte); background: #eeeaf2; font-size: 13px; line-height: 1.45; }
+code, pre { font-family: "JetBrains Mono", Consolas, "Courier New", monospace; }
+code { background: #f3f0f6; padding: 0 4px; border-radius: 3px; font-size: .92em; }
+.page { max-width: 210mm; margin: 16px auto; background: #fff; padding: 14mm; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+.barre-outils { position: sticky; top: 0; z-index: 5; display: flex; gap: 14px; align-items: center; justify-content: center; flex-wrap: wrap; padding: 10px 16px; background: var(--odoo); color: #fff; }
+.barre-outils button { background: #fff; color: var(--odoo); border: 0; border-radius: 6px; padding: 8px 16px; font-weight: 700; font-size: 14px; cursor: pointer; }
+.barre-outils a { color: #fff; }
+
+.entete { display: flex; justify-content: space-between; gap: 16px; align-items: stretch; border-bottom: 2px solid var(--odoo); padding-bottom: 12px; margin-bottom: 8px; }
+.appli { color: var(--odoo); font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: .4px; }
+h1 { margin: 4px 0; font-size: 22px; }
+.meta, .petit { color: var(--doux); font-size: 11.5px; }
+.note { color: #fff; border-radius: 8px; padding: 10px 14px; min-width: 210px; max-width: 280px; }
+.note-chiffre { font-size: 30px; font-weight: 800; line-height: 1; }
+.note-chiffre span { font-size: 14px; opacity: .85; }
+.note-message { font-weight: 700; margin-top: 4px; }
+.ton-top { background: #714b67; } .ton-bon { background: #1e8a4c; } .ton-juste { background: #5b9a3c; }
+.ton-algo { background: #1f6fb2; } .ton-limite { background: #d68910; } .ton-moyen { background: #ca6f1e; }
+.ton-mauvais { background: #c0392b; } .ton-pire { background: #7b241c; }
+
+h2 { font-size: 16px; color: var(--odoo); margin: 18px 0 8px; border-bottom: 1px solid var(--bord); padding-bottom: 3px; }
+h3 { font-size: 14px; margin: 0; }
+.t { width: 100%; border-collapse: collapse; }
+.t th, .t td { text-align: left; padding: 5px 7px; border-bottom: 1px solid var(--bord); vertical-align: top; }
+.t th { font-size: 11px; color: var(--doux); text-transform: uppercase; }
+.t tr.total td { font-weight: 700; border-top: 2px solid var(--bord); }
+.ok { color: var(--ok); font-weight: 700; }
+.ko { color: var(--ko); font-weight: 700; }
+
+.exo { border: 1px solid var(--bord); border-radius: 6px; padding: 8px 10px; margin-bottom: 10px; }
+.exo-entete { display: flex; justify-content: space-between; align-items: center; break-after: avoid; }
+.niv { font-size: 11px; font-weight: 600; color: var(--doux); margin-left: 6px; }
+.exo-score { font-size: 16px; font-weight: 800; color: var(--odoo); }
+.exo-infos { font-size: 11.5px; color: var(--doux); margin: 4px 0 6px; break-after: avoid; }
+.pt { display: inline-block; min-width: 17px; text-align: center; border-radius: 3px; font-size: 10px; font-weight: 700; color: #fff; margin-right: 1px; }
+.pt.ok { background: var(--ok); } .pt.ko { background: var(--ko); }
+pre.code { margin: 0; background: #faf9fb; border: 1px solid var(--bord); border-radius: 4px; padding: 6px 8px; font-size: 11px; white-space: pre-wrap; word-break: break-word; }
+.ln { color: #b3abbe; user-select: none; margin-right: 8px; }
+pre.erreur { margin: 0 0 6px; background: #fdecea; color: #8a1f14; padding: 5px 8px; border-radius: 4px; font-size: 11px; white-space: pre-wrap; }
+pre.mini { margin: 4px 0 0; background: #faf9fb; border: 1px solid var(--bord); border-radius: 4px; padding: 4px 6px; font-size: 10.5px; white-space: pre-wrap; }
+.questions td:first-child { width: 28px; color: var(--doux); }
+.questions td:last-child { width: 22px; text-align: center; }
+.ligne-ko { background: #fff6f5; }
+footer { margin-top: 18px; border-top: 1px solid var(--bord); padding-top: 6px; }
+
+@page { size: A4; margin: 12mm; }
+@media print {
+  body { background: #fff; }
+  .no-print { display: none !important; }
+  .page { margin: 0; padding: 0; box-shadow: none; max-width: none; }
+  .note, .pt, .ligne-ko, pre { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .t tr, .exo-entete, .exo-infos { break-inside: avoid; }
+  h2 { break-after: avoid; }
+}

@@ -5,6 +5,8 @@ import math
 import os
 import re
 
+from simu import coffre
+
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(RACINE, "data")
 
@@ -16,6 +18,9 @@ def _charger(chemin):
 
 CONFIG = _charger("config.json")
 EXERCICES = _charger("exercices.json")["exercices"]
+_TESTS_CACHES = coffre.charger()
+for _ex in EXERCICES:
+    _ex["tests"] = _TESTS_CACHES[_ex["id"]]
 QUIZ = {qid: _charger(os.path.join("quiz", qid + ".json")) for qid in CONFIG["ordre_quiz"]}
 ORDRE_NIVEAUX = list(CONFIG["niveaux"])
 
@@ -104,11 +109,16 @@ def bilan(etat):
 
     tous = tech_ok and quiz_ok
     nb_rates = sum(not n["reussi"] for n in niveaux) + sum(not q["reussi"] for q in quiz)
-    palier = CONFIG["paliers"][-1]
-    for p in CONFIG["paliers"]:
-        if note >= p["min"] and (tous or not p["tous_seuils"]):
-            palier = p
-            break
+    rates = [n["niveau"] for n in niveaux if not n["reussi"]] + [q["id"] for q in quiz if not q["reussi"]]
+    if rates == ["dur"] and "cas_seulement_dur_rate" in CONFIG:
+        # Tout est réussi sauf la paire d'exercices difficiles : on le dit clairement
+        palier = CONFIG["cas_seulement_dur_rate"]
+    else:
+        palier = CONFIG["paliers"][-1]
+        for p in CONFIG["paliers"]:
+            if note >= p["min"] and (tous or not p["tous_seuils"]):
+                palier = p
+                break
 
     return {
         "niveaux": niveaux, "tech_score": tech_score, "tech_total": tech_total, "tech_ok": tech_ok,

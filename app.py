@@ -336,11 +336,90 @@ def resultats():
                            f"-{re.sub(r'[^A-Za-z0-9_-]+', '_', etat['nom'])[:40]}.json")
     if not os.path.exists(fichier):
         with open(fichier, "w", encoding="utf-8") as f:
-            json.dump({"nom": etat["nom"], "date": datetime.fromtimestamp(etat["debut"]).isoformat(),
-                       "bilan": b, "codes": [e["code"] for e in etat["exercices"]]},
-                      f, ensure_ascii=False, indent=2)
+            json.dump(construire_rapport(etat), f, ensure_ascii=False, indent=2)
     duree = int((etat["fin"] or time.time()) - etat["debut"])
     return render_template("resultats.html", etat=etat, b=b, duree=duree)
+
+
+# ---------- Rapport complet (PDF via le navigateur) et export JSON ----------
+
+def _texte_choix(question, index):
+    if isinstance(index, int) and 0 <= index < len(question["choix"]):
+        return question["choix"][index]
+    return None
+
+
+def construire_rapport(etat):
+    b = bilan(etat)
+    exercices = []
+    for i, ex in enumerate(EXERCICES):
+        e = etat["exercices"][i]
+        duree = int(e["soumis"] - e["debut"]) if e.get("soumis") and e.get("debut") else None
+        exercices.append({
+            "numero": i + 1, "id": ex["id"], "titre": ex["titre"], "niveau": ex["niveau"],
+            "niveau_libelle": CONFIG["niveaux"][ex["niveau"]]["libelle"],
+            "score": e.get("score") or 0, "detail": e.get("detail") or [False] * len(ex["tests"]),
+            "fin": e.get("fin") or "non rendu", "lancements": e.get("lancements", 0),
+            "lancements_max": CONFIG["lancements_test_max"], "duree_s": duree,
+            "duree_max_s": duree_exercice(), "erreur": e.get("erreur"), "code": e.get("code", ""),
+        })
+    quiz = []
+    for qid in CONFIG["ordre_quiz"]:
+        q = QUIZ[qid]
+        reponses = (etat["quiz"].get(qid) or {}).get("reponses") or [None] * len(q["questions"])
+        lignes = []
+        for n, question in enumerate(q["questions"]):
+            rep = reponses[n] if n < len(reponses) else None
+            lignes.append({
+                "numero": n + 1, "question": question["question"], "code": question.get("code"),
+                "reponse_donnee": _texte_choix(question, rep), "index_donne": rep,
+                "bonne_reponse": question["choix"][question["reponse"]],
+                "correct": rep == question["reponse"],
+            })
+        resume = next(x for x in b["quiz"] if x["id"] == qid)
+        quiz.append({"id": qid, "titre": q["titre"], "score": resume["score"], "total": resume["total"],
+                     "minimum": resume["minimum"], "seuil": q["seuil"], "reussi": resume["reussi"],
+                     "questions": lignes})
+    return {
+        "application": "SimuInterview.Python", "version_rapport": 1,
+        "nom": etat["nom"], "debut": datetime.fromtimestamp(etat["debut"]).isoformat(timespec="seconds"),
+        "fin": datetime.fromtimestamp(etat["fin"]).isoformat(timespec="seconds") if etat.get("fin") else None,
+        "duree_totale_s": int((etat.get("fin") or time.time()) - etat["debut"]),
+        "bilan": b, "exercices": exercices, "quiz": quiz,
+    }
+
+
+def _etat_termine():
+    etat = charger_etat()
+    if etat is None or etat["etape"] != "fin":
+        return None
+    return etat
+
+
+@app.route("/rapport")
+def rapport():
+    etat = _etat_termine()
+    if etat is None:
+        return redirect(page_courante(charger_etat()))
+    r = construire_rapport(etat)
+    date = datetime.fromtimestamp(etat["debut"])
+    nom_fichier = f"Rapport-SimuInterview-{re.sub(r'[^A-Za-z0-9_-]+', '-', etat['nom'])}-{date:%Y-%m-%d}"
+    return render_template("rapport.html", r=r, b=r["bilan"], nom_fichier=nom_fichier,
+                           genere=datetime.now().strftime("%d/%m/%Y %H:%M"))
+
+
+@app.route("/rapport.json")
+def rapport_json():
+    etat = _etat_termine()
+    if etat is None:
+        return redirect(page_courante(charger_etat()))
+    r = construire_rapport(etat)
+    date = datetime.fromtimestamp(etat["debut"])
+    nom = f"Rapport-SimuInterview-{re.sub(r'[^A-Za-z0-9_-]+', '-', etat['nom'])}-{date:%Y-%m-%d}.json"
+    reponse = app.response_class(json.dumps(r, ensure_ascii=False, indent=2),
+                                 mimetype="application/json")
+    reponse.headers["Content-Disposition"] = f'attachment; filename="{nom}"'
+    return reponse
 
 
 if __name__ == "__main__":

@@ -1,36 +1,20 @@
 """Exécute le code du candidat dans un processus séparé.
 
 Lancé par simu/execution.py avec `python -I runner.py`. Lit sur stdin un JSON
-{"jeton", "code", "fonction", "tests", "timeout_test"} et écrit une ligne JSON
-par test, préfixée par le jeton (les print() du candidat sont capturés à part).
+{"jeton", "code", "fonction", "appels", "timeout_test"} où `appels` est la liste
+des arguments à passer à la fonction. Les valeurs attendues ne sont JAMAIS envoyées
+ici : la comparaison se fait dans le processus parent.
+Écrit une ligne JSON par appel, préfixée par le jeton (les print() du candidat sont capturés à part).
 """
 import contextlib
 import copy
 import io
 import json
-import math
 import signal
 import sys
 import traceback
 
 MAX_SORTIE = 2000
-
-
-def normaliser(valeur):
-    """Rend la valeur comparable à du JSON (tuples -> listes, etc.)."""
-    return json.loads(json.dumps(valeur))
-
-
-def egal(obtenu, attendu):
-    if isinstance(attendu, bool) or isinstance(obtenu, bool):
-        return type(obtenu) is type(attendu) and obtenu == attendu
-    if isinstance(attendu, (int, float)) and isinstance(obtenu, (int, float)):
-        return math.isclose(obtenu, attendu, rel_tol=1e-9, abs_tol=1e-6)
-    if isinstance(attendu, list) and isinstance(obtenu, list):
-        return len(obtenu) == len(attendu) and all(egal(o, a) for o, a in zip(obtenu, attendu))
-    if isinstance(attendu, dict) and isinstance(obtenu, dict):
-        return obtenu.keys() == attendu.keys() and all(egal(obtenu[k], attendu[k]) for k in attendu)
-    return obtenu == attendu
 
 
 class Delai(Exception):
@@ -79,24 +63,21 @@ def main():
         return
     emettre({"chargement": True})
 
-    # 2. Lancer les tests un par un
-    for i, test in enumerate(entree["tests"]):
+    # 2. Appeler la fonction pour chaque jeu d'arguments
+    for i, args in enumerate(entree["appels"]):
         tampon = io.StringIO()
-        res = {"index": i, "ok": False}
+        res = {"index": i}
         try:
             if a_alarme:
                 signal.alarm(timeout)
             with contextlib.redirect_stdout(tampon):
-                obtenu = fonction(*copy.deepcopy(test["args"]))
+                obtenu = fonction(*copy.deepcopy(args))
             if a_alarme:
                 signal.alarm(0)
             try:
-                obtenu_norm = normaliser(obtenu)
-                res["obtenu"] = obtenu_norm
-                res["ok"] = egal(obtenu_norm, test["attendu"])
+                res["obtenu"] = json.loads(json.dumps(obtenu))  # tuples -> listes, etc.
             except (TypeError, ValueError):
-                res["obtenu"] = repr(obtenu)[:300]
-                res["erreur"] = "Valeur retournée non comparable (type inattendu)."
+                res["non_comparable"] = repr(obtenu)[:300]
         except Delai:
             res["erreur"] = f"Temps dépassé (plus de {timeout} s pour ce test)."
         except BaseException:

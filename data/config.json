@@ -10,6 +10,10 @@
     "dur": {"libelle": "Dur", "seuil": 0.50}
   },
   "ordre_quiz": ["python_bases", "python_poo", "git_github", "sql_bdd"],
+  "cas_seulement_dur_rate": {
+    "message": "Pas réussi, mais très bon en algo : il ne te manque que les exercices difficiles",
+    "ton": "algo"
+  },
   "paliers": [
     {"min": 85, "tous_seuils": true, "message": "Tu passes chez Odoo tranquille", "ton": "top"},
     {"min": 65, "tous_seuils": true, "message": "Tu passes chez Odoo", "ton": "bon"},

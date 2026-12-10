@@ -57,26 +57,52 @@ Le total brut est sur 133 points (80 + 53). Il est converti en note sur 100 :
 | Tous les seuils atteints et note ≥ 85 | Tu passes chez Odoo tranquille |
 | Tous les seuils atteints et note ≥ 65 | Tu passes chez Odoo |
 | Tous les seuils atteints | À la limite de ne pas passer chez Odoo |
+| Tout est réussi **sauf** la paire d'exercices durs | Pas réussi, mais très bon en algo : il ne te manque que les exercices difficiles |
 | Note ≥ 45 (au moins un seuil raté) | À la limite de passer chez Odoo |
 | Note ≥ 35 | Encore du travail à fournir pour s'approcher d'Odoo |
 | Note ≥ 20 | Mauvais résultat |
 | Moins de 20 | Encore beaucoup de travail |
 
-Les résultats sont enregistrés dans le dossier `resultats/` (un fichier JSON par simulation, avec le code rendu).
+Les résultats sont enregistrés dans le dossier `resultats/` (un fichier JSON par simulation).
+
+### 4. Rapport à envoyer au formateur
+
+Sur la page de résultats, le candidat a deux boutons :
+
+- **Ouvrir le rapport complet (PDF)** : une page prête à imprimer, avec la note globale, le verdict, la synthèse des seuils, pour chaque exercice le score, les tests cachés réussis (1 à 10), le temps utilisé, les lancements de test et **tout son code**, puis pour chaque quiz chaque question, la réponse donnée et la bonne réponse. Le bouton « Enregistrer en PDF » ouvre l'impression du navigateur : choisir « Enregistrer au format PDF ».
+- **Télécharger les données (.json)** : les mêmes informations dans un fichier que le formateur peut recorriger.
+
+### 5. Recorriger un rapport (formateur)
+
+```bash
+python outils/recorriger.py Rapport-SimuInterview-Sarah-2026-12-10.json
+```
+
+Le code de chaque exercice est relancé sur les tests cachés et les quiz sont recomptés. Toute différence avec les scores annoncés est signalée.
 
 ## Modifier le contenu
 
 Tout se trouve dans `data/` :
 
 - `config.json` : durée par exercice, nombre de lancements de test, seuils et paliers de messages ;
-- `exercices.json` : énoncés, code de départ, 3 exemples visibles et 10 tests cachés par exercice (`args` = arguments de la fonction, `attendu` = valeur attendue) ;
+- `exercices.json` : énoncés, code de départ et 3 exemples visibles par exercice ;
+- `tests_caches.dat` : les 10 tests cachés par exercice, encodés pour ne pas être lisibles directement. Pour les modifier :
+  `python outils/tests_caches.py exporter tests.json`, modifier `tests.json` (`args` = arguments de la fonction, `attendu` = valeur attendue), puis `python outils/tests_caches.py importer tests.json`. Ne laisse pas `tests.json` dans le dossier donné aux candidats ;
 - `quiz/*.json` : questions des quiz (`reponse` = index de la bonne réponse dans `choix`, en partant de 0).
 
 Pense à redémarrer `python app.py` après une modification.
 
-## Sécurité
+## Sécurité et triche
 
 Le code du candidat est exécuté sur la machine, dans un processus Python séparé, avec une limite de temps par test (2 s) et par lancement (15 s). Sous Linux et macOS, la mémoire est aussi limitée. Ce n'est pas un vrai bac à sable : l'outil est prévu pour s'entraîner en local, pas pour être exposé sur Internet.
+
+Ce qui rend la triche difficile :
+
+- les valeurs attendues des tests cachés ne sont jamais envoyées au processus qui exécute le code du candidat : la comparaison se fait à l'extérieur ;
+- les tests cachés sont encodés dans `data/tests_caches.dat` ;
+- le rapport contient tout le code, et `outils/recorriger.py` recalcule les notes à partir du code et des réponses.
+
+Comme tout tourne sur la machine du candidat, rien n'est impossible à contourner pour quelqu'un de déterminé (modifier les fichiers du projet, par exemple). La vraie garantie reste la relecture du code dans le rapport et la recorrection.
 
 ## Structure
 
@@ -87,5 +113,6 @@ simu/execution.py    lancement du code dans un sous-processus
 simu/runner.py       exécution des tests côté sous-processus
 templates/           pages HTML
 static/              CSS, JS et éditeur CodeMirror 5 (licence MIT)
-data/                configuration, exercices et quiz
+data/                configuration, exercices, tests cachés encodés et quiz
+outils/              recorrection d'un rapport, édition des tests cachés
 ```

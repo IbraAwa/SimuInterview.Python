@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ nom_fichier }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', filename='rapport.css') }}">
+</head>
+<body>
+  <div class="barre-outils no-print">
+    <span>Rapport prêt. Clique sur le bouton, puis choisis <strong>« Enregistrer au format PDF »</strong> comme imprimante.</span>
+    <button onclick="window.print()">Enregistrer en PDF</button>
+    <a href="{{ url_for('rapport_json') }}">Télécharger aussi le .json</a>
+  </div>
+
+  <main class="page">
+    <header class="entete">
+      <div>
+        <div class="appli">SimuInterview.Python · Rapport de simulation</div>
+        <h1>{{ r.nom }}</h1>
+        <div class="meta">Passée le {{ r.debut[8:10] }}/{{ r.debut[5:7] }}/{{ r.debut[0:4] }} à {{ r.debut[11:16] }}
+          · durée totale {{ r.duree_totale_s // 60 }} min {{ '%02d' % (r.duree_totale_s % 60) }} s</div>
+      </div>
+      <div class="note ton-{{ b.ton }}">
+        <div class="note-chiffre">{{ b.note }}<span>/100</span></div>
+        <div class="note-message">{{ b.message }}</div>
+      </div>
+    </header>
+
+    <section>
+      <h2>Synthèse</h2>
+      <table class="t">
+        <tr><th>Partie</th><th>Score</th><th>Minimum requis</th><th>Résultat</th></tr>
+        {% for n in b.niveaux %}
+        <tr><td>Exercices niveau « {{ n.libelle|lower }} » (×{{ n.exercices|length }})</td><td>{{ n.score }}/{{ n.total }}</td>
+          <td>{{ n.minimum }} ({{ (n.seuil * 100)|round|int }} %)</td><td class="{{ 'ok' if n.reussi else 'ko' }}">{{ '✓ atteint' if n.reussi else '✗ non atteint' }}</td></tr>
+        {% endfor %}
+        {% for q in b.quiz %}
+        <tr><td>Quiz {{ q.titre }}</td><td>{{ q.score }}/{{ q.total }}</td>
+          <td>{{ q.minimum }} ({{ (q.seuil * 100)|round|int }} %)</td><td class="{{ 'ok' if q.reussi else 'ko' }}">{{ '✓ atteint' if q.reussi else '✗ non atteint' }}</td></tr>
+        {% endfor %}
+        <tr class="total"><td>Total</td><td>{{ b.brut }}/{{ b.maxi }}</td><td>{{ b.brut_min }}</td>
+          <td>Technique {{ b.tech_score }}/{{ b.tech_total }} · Quiz {{ b.quiz_score }}/{{ b.quiz_total }}</td></tr>
+      </table>
+      <p class="petit">Note sur 100 : 0 point = 0 · tous les seuils tout juste atteints ({{ b.brut_min }} points) = 50 · sans-faute ({{ b.maxi }} points) = 100.</p>
+    </section>
+
+    <section>
+      <h2>Partie technique · {{ b.tech_score }}/{{ b.tech_total }}</h2>
+      {% for e in r.exercices %}
+      <article class="exo">
+        <div class="exo-entete">
+          <h3>{{ e.numero }}. {{ e.titre }} <span class="niv">{{ e.niveau_libelle }}</span></h3>
+          <div class="exo-score">{{ e.score }}/10</div>
+        </div>
+        <div class="exo-infos">
+          Tests cachés :
+          {% for ok in e.detail %}<span class="pt {{ 'ok' if ok else 'ko' }}">{{ loop.index }}</span>{% endfor %}
+          · Temps utilisé : {% if e.duree_s is not none %}{{ [e.duree_s, e.duree_max_s]|min // 60 }}:{{ '%02d' % ([e.duree_s, e.duree_max_s]|min % 60) }}{% else %}–{% endif %} / {{ e.duree_max_s // 60 }}:00
+          · Lancements de test : {{ e.lancements }}/{{ e.lancements_max }}
+          · Fin : {{ e.fin }}
+        </div>
+        {% if e.erreur %}<pre class="erreur">{{ e.erreur }}</pre>{% endif %}
+        <pre class="code">{% for ligne in e.code.split('\n') %}<span class="ln">{{ '%3d' % loop.index }}</span>{{ ligne }}
+{% endfor %}</pre>
+      </article>
+      {% endfor %}
+    </section>
+
+    {% for q in r.quiz %}
+    <section class="quiz">
+      <h2>Quiz {{ q.titre }} · {{ q.score }}/{{ q.total }}
+        <span class="{{ 'ok' if q.reussi else 'ko' }}">{{ '✓' if q.reussi else '✗' }} seuil {{ q.minimum }}</span></h2>
+      <table class="t questions">
+        <tr><th>N°</th><th>Question</th><th>Réponse donnée</th><th>Bonne réponse</th><th></th></tr>
+        {% for l in q.questions %}
+        <tr class="{{ 'ligne-ok' if l.correct else 'ligne-ko' }}">
+          <td>{{ l.numero }}</td>
+          <td>{{ l.question|mdi|safe }}{% if l.code %}<pre class="mini">{{ l.code }}</pre>{% endif %}</td>
+          <td>{% if l.reponse_donnee is not none %}{{ l.reponse_donnee|mdi|safe }}{% else %}<em class="ko">Sans réponse</em>{% endif %}</td>
+          <td>{{ l.bonne_reponse|mdi|safe }}</td>
+          <td class="{{ 'ok' if l.correct else 'ko' }}">{{ '✓' if l.correct else '✗' }}</td>
+        </tr>
+        {% endfor %}
+      </table>
+    </section>
+    {% endfor %}
+
+    <footer class="petit">Rapport généré le {{ genere }} par SimuInterview.Python.</footer>
+  </main>
+</body>
+</html>
