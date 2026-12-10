@@ -1,6 +1,6 @@
 # SimuInterview.Python
 
-Simulation d'entretien technique Python en local, dans l'esprit de Coderbyte : le candidat code directement dans le navigateur, sous chrono, puis enchaîne sur des quiz. À la fin, il obtient une note sur 100 et un verdict du type « Tu passes chez Odoo ».
+Simulation d'entretien technique Python en local, dans l'esprit de Coderbyte. Les exercices sont de l'algorithmique pure : le candidat code directement dans le navigateur, sous chrono, puis enchaîne sur des quiz. À la fin, il obtient une note sur 100 et un verdict du type « Tu passes chez Odoo ».
 
 ## Lancer l'application
 
@@ -24,8 +24,8 @@ Ouvre ensuite http://127.0.0.1:5000 dans ton navigateur.
 |---|---|---|
 | Très facile | Somme des nombres pairs · Inverser les mots | 75 % (15/20) |
 | Facile | Palindrome · Fréquence des mots | 70 % (14/20) |
-| Moyen | Fusionner des créneaux · Total des commandes par client | 60 % (12/20) |
-| Dur | Plus longue sous-chaîne sans répétition · Ordre d'installation des modules | 50 % (10/20) |
+| Moyen | Fusionner des intervalles · Parenthèses équilibrées | 60 % (12/20) |
+| Dur | Plus longue sous-chaîne sans répétition · Ordre topologique | 50 % (10/20) |
 
 - **10 minutes par exercice.** À la fin du chrono, le code est validé automatiquement.
 - **Pas de retour en arrière** : un exercice validé est terminé.

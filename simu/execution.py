@@ -36,7 +36,7 @@ def executer(code, fonction, tests, timeout_test=2, timeout_total=15):
         try:
             proc = subprocess.run(
                 [sys.executable, "-I", RUNNER], input=entree, capture_output=True,
-                text=True, encoding="utf-8", timeout=timeout_total, cwd=dossier, **options)
+                text=True, encoding="utf-8", errors="replace", timeout=timeout_total, cwd=dossier, **options)
             sortie = proc.stdout
             if proc.returncode not in (0, None) and jeton not in sortie:
                 erreur_globale = (proc.stderr or "").strip()[-800:] or "Le programme s'est arrêté brutalement."

@@ -10,6 +10,7 @@
   <p class="sous-titre">Une seule bonne réponse par question · seuil de réussite : {{ (q.seuil * 100)|round|int }} %.
     Une fois envoyé, tu ne pourras plus modifier ce quiz.</p>
   <form method="post" id="form-quiz">
+    <input type="hidden" name="quiz_id" value="{{ q.id }}">
     {% for qu in questions %}
     <fieldset class="question">
       <legend><span class="num">{{ qu.n + 1 }}</span> {{ qu.question|mdi|safe }}</legend>

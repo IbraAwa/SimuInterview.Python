@@ -51,7 +51,7 @@ def main():
         signal.signal(signal.SIGALRM, _alarme)
 
     def emettre(obj):
-        sortie_reelle.write(jeton + json.dumps(obj, ensure_ascii=False) + "\n")
+        sortie_reelle.write(jeton + json.dumps(obj) + "\n")
         sortie_reelle.flush()
 
     # 1. Charger le code du candidat

@@ -84,7 +84,7 @@ def bilan(etat):
     for qid in CONFIG["ordre_quiz"]:
         q = QUIZ[qid]
         total = len(q["questions"])
-        score = (etat["quiz"].get(qid) or {}).get("score", 0)
+        score = (etat["quiz"].get(qid) or {}).get("score") or 0
         mini = points_min(q["seuil"], total)
         quiz.append({"id": qid, "titre": q["titre"], "seuil": q["seuil"], "score": score,
                      "total": total, "minimum": mini, "reussi": score >= mini})

@@ -22,7 +22,7 @@ RACINE = os.path.dirname(os.path.abspath(__file__))
 DOSSIER_SESSIONS = os.path.join(RACINE, "sessions")
 DOSSIER_RESULTATS = os.path.join(RACINE, "resultats")
 TOLERANCE_SECONDES = 20  # marge réseau après la fin du chrono
-MAX_CODE = 50_000
+MAX_CODE = 200_000
 
 app = Flask(__name__)
 
@@ -46,7 +46,7 @@ _verrou = threading.Lock()
 # ---------- Stockage de l'état d'une session (fichiers JSON) ----------
 
 def _chemin(sid):
-    if not re.fullmatch(r"[a-f0-9]{32}", sid or ""):
+    if not isinstance(sid, str) or not re.fullmatch(r"[a-f0-9]{32}", sid):
         abort(400)
     return os.path.join(DOSSIER_SESSIONS, sid + ".json")
 
@@ -105,12 +105,19 @@ def temps_restant(ex_etat):
     return duree_exercice() - (time.time() - ex_etat["debut"])
 
 
-def noter_exercice(etat, code, raison):
-    """Lance les 10 tests cachés sur le code, enregistre le score et passe à la suite."""
+def lancer_tests_caches(i, code):
+    ex = EXERCICES[i]
+    return executer(code, ex["fonction"], ex["tests"],
+                    CONFIG["timeout_par_test_secondes"], CONFIG["timeout_total_secondes"])
+
+
+def noter_exercice(etat, code, raison, res=None):
+    """Lance les 10 tests cachés sur le code (si pas déjà fait), enregistre le score et avance."""
     i = etat["index_ex"]
-    ex, ex_etat = EXERCICES[i], etat["exercices"][i]
-    res = executer(code, ex["fonction"], ex["tests"],
-                   CONFIG["timeout_par_test_secondes"], CONFIG["timeout_total_secondes"])
+    ex_etat = etat["exercices"][i]
+    if res is None:
+        res = lancer_tests_caches(i, code)
+    ex_etat.pop("validation_en_cours", None)
     ex_etat.update({
         "code": code, "score": sum(1 for r in res["resultats"] if r["ok"]),
         "detail": [r["ok"] for r in res["resultats"]], "erreur": res["erreur"],
@@ -126,6 +133,8 @@ def avancer_si_expire(etat):
     while etat["etape"] == "exercice":
         ex_etat = etat["exercices"][etat["index_ex"]]
         if ex_etat["debut"] is None or temps_restant(ex_etat) > -TOLERANCE_SECONDES:
+            return
+        if ex_etat.get("validation_en_cours", 0) > time.time() - 60:
             return
         noter_exercice(etat, ex_etat["code"], "temps écoulé")
         sauver_etat(etat)
@@ -179,11 +188,12 @@ def exercice():
 
 
 def _code_recu():
-    data = request.get_json(silent=True) or {}
-    code = data.get("code")
-    if not isinstance(code, str):
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not isinstance(data.get("code"), str):
         abort(400)
-    return code[:MAX_CODE], data
+    if len(data["code"]) > MAX_CODE:
+        abort(413)
+    return data["code"], data
 
 
 def _etat_exercice_ou_erreur(index_attendu):
@@ -239,17 +249,38 @@ def api_tester(i):
 @app.post("/api/exercice/<int:i>/valider")
 def api_valider(i):
     code, data = _code_recu()
+    # 1. Sous verrou : vérifier l'état et réserver la validation (bloque les doubles clics)
     with _verrou:
         etat, err = _etat_exercice_ou_erreur(i)
         if err:
             return err
         ex_etat = etat["exercices"][i]
+        if ex_etat.get("validation_en_cours", 0) > time.time() - 60:
+            return jsonify({"erreur": "Validation déjà en cours.", "suivant": page_courante(etat)}), 409
         if temps_restant(ex_etat) < -TOLERANCE_SECONDES:
             code = ex_etat["code"]  # trop tard : on garde la dernière sauvegarde
-        raison = "temps écoulé" if data.get("auto") else "validé"
-        noter_exercice(etat, code, raison)
+        ex_etat["validation_en_cours"] = time.time()
         sauver_etat(etat)
+    # 2. Hors verrou : exécution des 10 tests (jusqu'à 15 s) sans bloquer le reste de l'appli
+    res = lancer_tests_caches(i, code)
+    # 3. Sous verrou : enregistrer le score si l'exercice n'a pas été noté entre-temps
+    with _verrou:
+        etat = charger_etat()
+        if etat and etat["etape"] == "exercice" and etat["index_ex"] == i:
+            raison = "temps écoulé" if data.get("auto") else "validé"
+            noter_exercice(etat, code, raison, res)
+            sauver_etat(etat)
     return jsonify({"suivant": page_courante(etat)})
+
+
+@app.errorhandler(413)
+def code_trop_long(_):
+    return jsonify({"erreur": f"Ton code est trop long ({MAX_CODE} caractères maximum)."}), 413
+
+
+@app.errorhandler(400)
+def requete_invalide(_):
+    return jsonify({"erreur": "Requête invalide."}), 400
 
 
 # ---------- Quiz ----------
@@ -265,10 +296,13 @@ def quiz():
         qid = CONFIG["ordre_quiz"][etat["index_quiz"]]
         q = QUIZ[qid]
         if request.method == "POST":
+            if request.form.get("quiz_id") != qid:
+                # Double envoi ou formulaire d'un quiz déjà terminé : on ne note rien
+                return redirect(page_courante(etat))
             reponses = []
             for n, question in enumerate(q["questions"]):
                 v = request.form.get(f"q{n}")
-                reponses.append(int(v) if v is not None and v.isdigit() else None)
+                reponses.append(int(v) if v is not None and re.fullmatch(r"[0-9]{1,2}", v) else None)
             score = sum(1 for n, question in enumerate(q["questions"])
                         if reponses[n] == question["reponse"])
             etat["quiz"][qid] = {"reponses": reponses, "score": score}
